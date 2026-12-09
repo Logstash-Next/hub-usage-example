@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <property name="applicationName" value="${APP_NAME:-hub-usage-example}"/>
+    <property name="rootLogLevel" value="${LOG_LEVEL:-INFO}"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <charset>UTF-8</charset>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="stash" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+        <destination>127.0.0.1:38787</destination>
+        <connectionTimeout>2 seconds</connectionTimeout>
+        <reconnectionDelay>4 second</reconnectionDelay>
+        <shutdownGracePeriod>60 seconds</shutdownGracePeriod>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <!-- includeCallerData is optional, enabling it can dispaly more information -->
+            <includeCallerData>true</includeCallerData>
+            <customFields>{"serviceName":"${applicationName}"}</customFields>
+            <includeMdcKeyName>PID</includeMdcKeyName>
+            <includeMdcKeyName>source_host</includeMdcKeyName>
+            <includeMdcKeyName>transactionId</includeMdcKeyName>
+        </encoder>
+    </appender>
+
+    <appender name="ASYNC-SOCKET" class="com.example.hub.CustomizedAsyncDisruptorAppender">
+        <appender-ref ref="stash"/>
+        <ringBufferSize>4096</ringBufferSize> 
+        <appendTimeout>0</appendTimeout> 
+        <includeCallerData>true</includeCallerData>
+    </appender>
+
+
+
+    <root level="${rootLogLevel}">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC-SOCKET"/>
+    </root>
+</configuration>
