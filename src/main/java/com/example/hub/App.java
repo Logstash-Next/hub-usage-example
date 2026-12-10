@@ -22,5 +22,13 @@ public class App implements CommandLineRunner {
                 .addKeyValue("processedCount", 1)
                 .log("Structured logging example completed");
         LOGGER.debug("Debug logging is enabled");
+
+        String largePayload = "A".repeat(20 * 1024);
+        LOGGER.info("Large log (>16KB, {} bytes): {}", largePayload.length(), largePayload);
+        LOGGER.atInfo()
+                .addKeyValue("event", "large_log_test")
+                .addKeyValue("payloadSize", largePayload.length())
+                .addKeyValue("payload", largePayload)
+                .log("Structured log larger than 16KB");
     }
 }
